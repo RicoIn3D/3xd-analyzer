@@ -31,6 +31,31 @@ def _token() -> str:
     return token
 
 
+class TokenRejected(Exception):
+    """Dataforsyningen answered 401/403: the token is expired, revoked or lacks access."""
+
+
+# A 1x1 px request somewhere in Denmark. Access is checked before the layer, so the layer only matters
+# when the token is accepted.
+_CHECK_BBOX = (558376.0, 6369071.0, 558377.0, 6369072.0)
+
+
+def check_token() -> None:
+    """Raise TokenRejected if Dataforsyningen refuses the token. Network errors are left to the fetches."""
+    params = {
+        "service": "WMS", "version": "1.1.1", "request": "GetMap",
+        "layers": f"geodanmark_2025_{ORTO_RESOLUTIONS[-1]}", "styles": "", "srs": CRS,
+        "bbox": ",".join(f"{v:.2f}" for v in _CHECK_BBOX),
+        "width": 1, "height": 1, "format": "image/png", "token": _token(),
+    }
+    try:
+        r = requests.get(ORTO_URL, params=params, timeout=30)
+    except requests.RequestException:
+        return
+    if r.status_code in (401, 403):
+        raise TokenRejected(f"HTTP {r.status_code} {r.text[:200]}")
+
+
 def _check_size(grid: Grid) -> None:
     if max(grid.width, grid.height) > MAX_PIXELS:
         raise SourceUnavailable(f"Området er for stort til ét WMS-kald ({grid.width}x{grid.height} px)")

@@ -122,6 +122,14 @@ def main() -> None:
 
     src = Sources()
     has_token = bool(os.environ.get("DATAFORSYNINGEN_TOKEN", "").strip())
+    if has_token:
+        # A rejected token would silently drop to the 1 m Sentinel-2 method, so stop instead
+        try:
+            dataforsyningen.check_token()
+        except dataforsyningen.TokenRejected as e:
+            raise SystemExit(f"Dataforsyningen afviser DATAFORSYNINGEN_TOKEN ({redact(str(e))}). Run'en er "
+                             "stoppet. Forny tokenen på dataforsyningen.dk, eller fjern den fra .env for at "
+                             "køre Sentinel-2-metoden på 1 m.")
     res = 0.25 if has_token else 1.0
 
     # 1. Analysis area: the property from MAT, or a polygon file. Areas are only valid inside the property.
