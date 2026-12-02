@@ -23,7 +23,7 @@ python3 -m analyzer.cleanup                    # oprydning i runs/: viser kun, -
 Lokalt uden Docker: opret `.venv/` (git-ignoreret), kør `pip install -r requirements.txt` og derefter `python -m analyzer.run ...` med `.env` indlæst. Der er ingen tests, linter eller build-trin. En ændring verificeres med en run og `viewer.html`.
 
 Kræver `.env` (skabelon i `.env.example`):
-- `DATAFORSYNINGEN_TOKEN`: ortofoto, DHM og skråfotos. Uden den falder pipelinen tilbage til Sentinel-2-metoden på 1 m grid i stedet for 0,25 m.
+- `DATAFORSYNINGEN_TOKEN`: ortofoto, DHM og skråfotos. Uden den falder pipelinen tilbage til Sentinel-2-metoden på 1 m grid i stedet for 0,25 m. Afviser Dataforsyningen tokenen (HTTP 401/403), stopper run'en, før der oprettes en run-mappe.
 - `DATAFORDELER_API_KEY` + `DATAFORDELER_<DAR|BBR|MAT>_VERSION`: MAT (ejendommens polygon), BBR og punktsky. Uden MAT kræves `--omraade` eller `--uden-matrikel`.
 - `CDSE_CLIENT_ID`/`CDSE_CLIENT_SECRET`: Sentinel-2.
 
